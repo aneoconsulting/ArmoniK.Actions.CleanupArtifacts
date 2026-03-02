@@ -1,0 +1,29 @@
+name: 'NuGet Tag Cleanup'
+description: 'Unlists pre-release tags of a specified NuGet package older than a specified number of months.'
+inputs:
+  nuget:
+    description: 'NuGet package ID'
+    required: true
+  token:
+    description: 'NuGet API token that allows unlisting packages'
+    required: true
+  months:
+    description: 'Number of months for which pre-release NuGet packages are kept'
+    required: false
+    default: '2'
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Checkout the repository
+      uses: actions/checkout@v2
+    - name: Set up Python
+      uses: actions/setup-python@v2
+      with:
+        python-version: '3.x'
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install requests
+    - name: Run NuGet Tag Cleanup Script
+      run: python ./tools/unlist_nugets.py ${{ inputs.nuget }} ${{ inputs.token }} ${{ inputs.months }}

@@ -1,0 +1,37 @@
+name: 'Docker Tag Cleanup'
+description: 'Removes pre-release Docker tags older than a specified number of months.'
+inputs:
+  org:
+    description: 'Docker Hub organization/user that holds the image'
+    required: true
+  image:
+    description: 'Image from which to remove tags'
+    required: true
+  user:
+    description: 'Docker Hub user for login'
+    required: true
+  token:
+    description: 'Docker Hub authorization token'
+    required: true
+  months:
+    description: 'Number of months for which pre-release images are kept'
+    required: false
+    default: '2'
+runs:
+  using: 'composite'
+  steps:
+    - name: Checkout the repository
+      uses: actions/checkout@v2
+    - name: Set up Python
+      uses: actions/setup-python@v2
+      with:
+        python-version: '3.x'
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install requests
+    - name: Run Docker Tag Cleanup Script
+      run: python ./tools/remove_images.py ${{ inputs.org }} ${{ inputs.image }} ${{ inputs.user }} ${{ inputs.token }} ${{ inputs.months }}
+      env:
+        DOCKERHUB_USER: ${{ inputs.user }}
+        DOCKERHUB_TOKEN: ${{ inputs.token }}
