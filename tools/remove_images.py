@@ -1,3 +1,4 @@
+import os
 import requests
 import argparse
 import re
@@ -55,14 +56,15 @@ def main():
     parser = argparse.ArgumentParser(description="Remove prerelease tags from the given images", formatter_class=argparse.ArgumentDefaultsHelpFormatter)
     parser.add_argument("org", help="Docker hub organization/user that holds the image", type=str)
     parser.add_argument("image", help="Image from which to remove tags", type=str)
-    parser.add_argument("user", help="Dockerhub user for login", type=str)
-    parser.add_argument("token", help="Dockerhub authorization token", type=str)
     parser.add_argument("--months", dest="months", help="Number of months for which the prerelease images are kept", type=int, default=2)
     args = parser.parse_args()
 
+    user = os.environ["DOCKERHUB_USER"]
+    password = os.environ["DOCKERHUB_TOKEN"]
+
     now = datetime.now(timezone.utc) - timedelta(days=args.months * 30)
 
-    token = get_token(args.user, args.token)
+    token = get_token(user, password)
     tags = get_tags(token, f"{args.org}/{args.image}")
 
     for tag_info in tags:

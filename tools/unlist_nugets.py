@@ -1,3 +1,4 @@
+import os
 import requests
 import argparse
 import re
@@ -57,11 +58,12 @@ def unlist_version(package_id, version, api_key):
 def main():
     parser = argparse.ArgumentParser(description="Unlist prerelease tags for the given nuget package", formatter_class=argparse.ArgumentDefaultsHelpFormatter)
     parser.add_argument("nuget", help="NuGet package ID", type=str)
-    parser.add_argument("token", help="Nuget API token that allows unlisting packages", type=str)
     parser.add_argument("--months", dest="months", help="Number of months for which the prerelease nugets are kept", type=int, default=2)
     args = parser.parse_args()
 
-    cutoff_date = datetime.now(timezone.utc) - timedelta(days= args.months * 30)
+    api_key = os.environ["NUGET_TOKEN"]
+
+    cutoff_date = datetime.now(timezone.utc) - timedelta(days=args.months * 30)
     items = get_versions_with_dates(args.nuget)
 
     for item in items:
@@ -69,7 +71,7 @@ def main():
         published = datetime.fromisoformat(item["published"])
         if not match_release(version) and published < cutoff_date:
             logging.info(f"Deleting version: {version} (published: {published})")
-            unlist_version(args.nuget, version, args.token)
+            unlist_version(args.nuget, version, api_key)
 
 if __name__ == "__main__":
     main()
