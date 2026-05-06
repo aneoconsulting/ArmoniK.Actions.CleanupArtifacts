@@ -20,6 +20,8 @@ inputs:
 runs:
   using: 'composite'
   steps:
+    - name: Checkout the repository
+      uses: actions/checkout@v4
     - name: Set up Python
       uses: actions/setup-python@v4
       with:
@@ -31,7 +33,7 @@ runs:
         pip install requests
     - name: Run Docker Tag Cleanup Script
       shell: bash
-      run: python ${{ github.action_path }}/tools/remove_images.py ${{ inputs.org }} ${{ inputs.image }} --months ${{ inputs.months }}
+      run: python ./tools/remove_images.py ${{ inputs.org }} ${{ inputs.image }} --months ${{ inputs.months }}
       env:
         DOCKERHUB_USER: ${{ inputs.user }}
         DOCKERHUB_TOKEN: ${{ inputs.token }}

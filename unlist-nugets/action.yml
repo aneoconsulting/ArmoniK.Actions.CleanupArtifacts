@@ -15,6 +15,8 @@ inputs:
 runs:
   using: 'composite'
   steps:
+    - name: Checkout the repository
+      uses: actions/checkout@v4
     - name: Set up Python
       uses: actions/setup-python@v4
       with:
@@ -26,6 +28,6 @@ runs:
         pip install requests
     - name: Run NuGet Tag Cleanup Script
       shell: bash
-      run: python ${{ github.action_path }}/tools/unlist_nugets.py ${{ inputs.nuget }} --months ${{ inputs.months }}
+      run: python ./tools/unlist_nugets.py ${{ inputs.nuget }} --months ${{ inputs.months }}
       env:
         NUGET_TOKEN: ${{ inputs.token }}
